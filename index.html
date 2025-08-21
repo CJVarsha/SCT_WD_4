@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>To-Do Web App</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    max-width: 600px;
+  }
+  h1 {
+    text-align: center;
+  }
+  form {
+    margin-bottom: 1em;
+    display: flex;
+    gap: 0.5em;
+    flex-wrap: wrap;
+  }
+  input[type="text"] {
+    flex-grow: 1;
+    padding: 0.5em;
+    font-size: 1em;
+  }
+  input[type="datetime-local"] {
+    padding: 0.5em;
+    font-size: 1em;
+  }
+  button {
+    padding: 0.5em 1em;
+    font-size: 1em;
+    cursor: pointer;
+  }
+  ul#task-list {
+    list-style: none;
+    padding: 0;
+  }
+  li.task-item {
+    padding: 0.7em;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+  }
+  li.task-item.completed .task-desc {
+    text-decoration: line-through;
+    color: gray;
+  }
+  .task-desc {
+    flex-grow: 1;
+    white-space: pre-wrap;
+  }
+  .task-date {
+    font-size: 0.85em;
+    color: #555;
+  }
+  button.edit-btn,
+  button.done-btn,
+  button.delete-btn {
+    background: none;
+    border: none;
+    color: #007bff;
+    cursor: pointer;
+    font-size: 0.9em;
+  }
+  button.delete-btn {
+    color: #c00;
+  }
+  input.edit-input {
+    flex-grow: 1;
+    font-size: 1em;
+    padding: 0.2em 0.3em;
+  }
+</style>
+</head>
+<body>
+
+<h1>To-Do Web App</h1>
+
+<form id="task-form">
+  <input type="text" id="task-input" placeholder="Enter task description" required />
+  <input type="datetime-local" id="task-datetime" />
+  <button type="submit">Add Task</button>
+</form>
+
+<ul id="task-list"></ul>
+
+<script>
+  const form = document.getElementById('task-form');
+  const taskInput = document.getElementById('task-input');
+  const taskDatetime = document.getElementById('task-datetime');
+  const taskList = document.getElementById('task-list');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    addTask(taskInput.value, taskDatetime.value);
+    form.reset();
+  });
+
+  function addTask(description, datetime) {
+    const li = document.createElement('li');
+    li.classList.add('task-item');
+
+    // Checkbox for completed
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.addEventListener('change', () => {
+      li.classList.toggle('completed', checkbox.checked);
+    });
+
+    // Task description span
+    const descSpan = document.createElement('span');
+    descSpan.classList.add('task-desc');
+    descSpan.textContent = description;
+
+    // Date display span
+    const dateSpan = document.createElement('span');
+    dateSpan.classList.add('task-date');
+    if (datetime) {
+      const dt = new Date(datetime);
+      dateSpan.textContent = dt.toLocaleString(undefined, {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      });
+    }
+
+    // Edit button
+    const editBtn = document.createElement('button');
+    editBtn.classList.add('edit-btn');
+    editBtn.textContent = 'Edit';
+
+    // Delete button
+    const deleteBtn = document.createElement('button');
+    deleteBtn.classList.add('delete-btn');
+    deleteBtn.textContent = 'Delete';
+
+    li.appendChild(checkbox);
+    li.appendChild(descSpan);
+    li.appendChild(dateSpan);
+    li.appendChild(editBtn);
+    li.appendChild(deleteBtn);
+
+    taskList.appendChild(li);
+
+    // Edit task logic
+    editBtn.addEventListener('click', () => {
+      if (editBtn.textContent === 'Edit') {
+        // Turn description into input field for editing
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.classList.add('edit-input');
+        input.value = descSpan.textContent;
+        li.replaceChild(input, descSpan);
+        editBtn.textContent = 'Save';
+      } else {
+        // Save edited text
+        const input = li.querySelector('input.edit-input');
+        descSpan.textContent = input.value;
+        li.replaceChild(descSpan, input);
+        editBtn.textContent = 'Edit';
+      }
+    });
+
+    // Delete task
+    deleteBtn.addEventListener('click', () => {
+      taskList.removeChild(li);
+    });
+  }
+</script>
+</body>
+</html>
